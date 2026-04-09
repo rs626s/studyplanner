@@ -1,0 +1,36 @@
+version: "3.8"
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: "MissouriSt@te"
+      MYSQL_DATABASE: csc615planner
+      MYSQL_USER: csc615user
+      MYSQL_PASSWORD: csc615password
+    ports:
+      - "3307:3306"
+    volumes:
+      - my-studyplanner-db:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  studyplanner-app:
+    build: .
+    container_name: studyplanner-app
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql-db
+      DB_NAME: csc615planner
+      DB_USER: csc615user
+      DB_PASSWORD: csc615password
+    ports:
+      - "8080:8080"
+
+volumes:
+  my-studyplanner-db:
